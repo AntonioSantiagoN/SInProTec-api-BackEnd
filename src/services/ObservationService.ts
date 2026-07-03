@@ -1,6 +1,7 @@
 import { AppDataSource } from "../config/data-source";
 import { ObservationProtocol } from "../entities/ObservationProtocol";
 import { AppError } from "../errors/AppError";
+import { AuditLogService } from "./AuditLogService";
 
 const repo = () => AppDataSource.getRepository(ObservationProtocol);
 
@@ -22,12 +23,16 @@ export const ObservationService = {
       user_id: userId,
       text_observation: dto.text_observation ?? null,
     });
-    return repo().save(observation);
+    const saved = await repo().save(observation);
+    await AuditLogService.logCreate("ObservationProtocol", saved.id, userId, saved);
+    return saved;
   },
 
-  async delete(id: number) {
+  async delete(id: number, userId: number) {
     const observation = await repo().findOneBy({ id });
     if (!observation) throw new AppError("Observação não encontrada.", 404);
+    const snapshot = { ...observation };
     await repo().remove(observation);
+    await AuditLogService.logDelete("ObservationProtocol", id, userId, snapshot);
   },
 };

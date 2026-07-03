@@ -1,6 +1,7 @@
 import { AppDataSource } from "../config/data-source";
 import { DemandSubject } from "../entities/DemandSubject";
 import { AppError } from "../errors/AppError";
+import { AuditLogService } from "./AuditLogService";
 
 const repo = () => AppDataSource.getRepository(DemandSubject);
 
@@ -15,7 +16,7 @@ export const DemandSubjectService = {
     return subject;
   },
 
-  async create(name: string) {
+  async create(name: string, userId: number) {
     const existing = await repo()
       .createQueryBuilder("ds")
       .where("LOWER(ds.name) = LOWER(:name)", { name })
@@ -24,13 +25,16 @@ export const DemandSubjectService = {
     if (existing) throw new AppError("Já existe um assunto com esse nome.", 409);
 
     const subject = repo().create({ name });
-    return repo().save(subject);
+    const saved = await repo().save(subject);
+    await AuditLogService.logCreate("DemandSubject", saved.id, userId, saved);
+    return saved;
   },
 
-  async delete(id: number) {
+  async delete(id: number, userId: number) {
     const subject = await repo().findOneBy({ id });
     if (!subject) throw new AppError("Assunto de demanda não encontrado.", 404);
 
+    const snapshot = { ...subject };
     try {
       await repo().remove(subject);
     } catch {
@@ -39,5 +43,6 @@ export const DemandSubjectService = {
         409
       );
     }
+    await AuditLogService.logDelete("DemandSubject", id, userId, snapshot);
   },
 };

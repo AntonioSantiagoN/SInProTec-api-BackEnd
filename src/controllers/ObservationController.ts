@@ -28,7 +28,7 @@ export const ObservationController = {
 
   async remove(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
-      await ObservationService.delete(Number(req.params.id));
+      await ObservationService.delete(Number(req.params.id), req.user!.id);
       res.status(204).send();
     } catch (err) {
       next(err);

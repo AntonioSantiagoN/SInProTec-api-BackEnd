@@ -15,3 +15,21 @@ export enum UserRole {
   COLABORADOR = "colaborador",
   LEITOR = "leitor",
 }
+
+export enum AuditAction {
+  CREATE = "create",
+  UPDATE = "update",
+  DELETE = "delete",
+}
+
+export enum ResponsibleArea {
+  CGAE = "CGAE",
+  CGAE_CGRAR = "CGAE/CGRAR",
+  CGCAN = "CGCAN",
+  CGRAR = "CGRAR",
+  CGRAR_DAHU = "CGRAR/DAHU",
+  CGSH = "CGSH",
+  CGSNT = "CGSNT",
+  CGSPD = "CGSPD",
+  DAHUD = "DAHUD",
+}

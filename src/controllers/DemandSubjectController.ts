@@ -11,9 +11,18 @@ export const DemandSubjectController = {
     }
   },
 
+  async getOne(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const subject = await DemandSubjectService.findById(Number(req.params.id));
+      res.json(subject);
+    } catch (err) {
+      next(err);
+    }
+  },
+
   async create(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
-      const subject = await DemandSubjectService.create(req.body.name);
+      const subject = await DemandSubjectService.create(req.body.name, req.user!.id);
       res.status(201).json(subject);
     } catch (err) {
       next(err);
@@ -22,7 +31,7 @@ export const DemandSubjectController = {
 
   async remove(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
-      await DemandSubjectService.delete(Number(req.params.id));
+      await DemandSubjectService.delete(Number(req.params.id), req.user!.id);
       res.status(204).send();
     } catch (err) {
       next(err);

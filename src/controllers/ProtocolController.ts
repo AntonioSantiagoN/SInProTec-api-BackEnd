@@ -29,7 +29,7 @@ export const ProtocolController = {
 
   async create(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
-      const protocol = await ProtocolService.create(req.body);
+      const protocol = await ProtocolService.create(req.body, req.user!.id);
       res.status(201).json(protocol);
     } catch (err) {
       next(err);
@@ -38,7 +38,7 @@ export const ProtocolController = {
 
   async update(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
-      const protocol = await ProtocolService.update(Number(req.params.id), req.body);
+      const protocol = await ProtocolService.update(Number(req.params.id), req.body, req.user!.id);
       res.json(protocol);
     } catch (err) {
       next(err);
@@ -47,7 +47,7 @@ export const ProtocolController = {
 
   async remove(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
-      await ProtocolService.delete(Number(req.params.id));
+      await ProtocolService.delete(Number(req.params.id), req.user!.id);
       res.status(204).send();
     } catch (err) {
       next(err);

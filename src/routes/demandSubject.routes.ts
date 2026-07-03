@@ -11,6 +11,7 @@ const router = Router();
 router.use(authenticate);
 
 router.get("/", DemandSubjectController.getAll);
+router.get("/:id", DemandSubjectController.getOne);
 
 router.post(
   "/",

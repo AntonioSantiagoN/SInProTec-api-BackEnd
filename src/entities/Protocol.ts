@@ -11,6 +11,7 @@ import {
 import { ProtocolStatus, YesNo } from "./enums";
 import { DemandSubject } from "./DemandSubject";
 import { ObservationProtocol } from "./ObservationProtocol";
+import { User } from "./User";
 
 @Entity("Protocols")
 export class Protocol {
@@ -50,6 +51,13 @@ export class Protocol {
 
   @UpdateDateColumn({ type: "timestamp" })
   updated_at: Date;
+
+  @Column({ type: "integer", nullable: true })
+  updated_by: number | null;
+
+  @ManyToOne(() => User, { onDelete: "SET NULL", nullable: true })
+  @JoinColumn({ name: "updated_by" })
+  updatedByUser: User;
 
   @OneToMany(() => ObservationProtocol, (obs) => obs.protocol)
   observations: ObservationProtocol[];

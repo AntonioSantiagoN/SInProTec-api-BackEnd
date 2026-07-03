@@ -2,6 +2,8 @@ import { AppDataSource } from "../config/data-source";
 import { Protocol } from "../entities/Protocol";
 import { ProtocolStatus, YesNo } from "../entities/enums";
 import { AppError } from "../errors/AppError";
+import { AuditLogService } from "./AuditLogService";
+import { EditLockService } from "./EditLockService";
 
 const repo = () => AppDataSource.getRepository(Protocol);
 
@@ -68,15 +70,19 @@ export const ProtocolService = {
     return protocol;
   },
 
-  async create(dto: CreateProtocolDto) {
+  async create(dto: CreateProtocolDto, userId: number) {
     const existing = await repo().findOneBy({ nup: dto.nup });
     if (existing) throw new AppError("Já existe um protocolo com este NUP.", 409);
 
-    const protocol = repo().create(dto);
-    return repo().save(protocol);
+    const protocol = repo().create({ ...dto, updated_by: userId });
+    const saved = await repo().save(protocol);
+    await AuditLogService.logCreate("Protocol", saved.id, userId, saved);
+    return saved;
   },
 
-  async update(id: number, dto: UpdateProtocolDto) {
+  async update(id: number, dto: UpdateProtocolDto, userId: number) {
+    await EditLockService.assertCanEdit("Protocol", id, userId);
+
     const protocol = await repo().findOneBy({ id });
     if (!protocol) throw new AppError("Protocolo não encontrado.", 404);
 
@@ -85,13 +91,18 @@ export const ProtocolService = {
       if (existing) throw new AppError("Já existe um protocolo com este NUP.", 409);
     }
 
-    Object.assign(protocol, dto);
-    return repo().save(protocol);
+    const oldValues = { ...protocol };
+    Object.assign(protocol, dto, { updated_by: userId });
+    const saved = await repo().save(protocol);
+    await AuditLogService.logUpdate("Protocol", id, userId, oldValues, saved);
+    return saved;
   },
 
-  async delete(id: number) {
+  async delete(id: number, userId: number) {
     const protocol = await repo().findOneBy({ id });
     if (!protocol) throw new AppError("Protocolo não encontrado.", 404);
+    const snapshot = { ...protocol };
     await repo().remove(protocol);
+    await AuditLogService.logDelete("Protocol", id, userId, snapshot);
   },
 };
